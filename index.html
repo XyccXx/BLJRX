@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#101411" />
+<title>Study Timer · Fokus Hari Ini</title>
+
+<!-- Tailwind CSS & Google Fonts (Outfit + Plus Jakarta Sans) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+<!-- Lucide Icons & html2canvas for Flexing Card PNG Export -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+  :root {
+    /* Material You Base Surface Tokens (Dark Default) */
+    --md-sys-color-background: #101411;
+    --md-sys-color-surface: #101411;
+    --md-sys-color-surface-container: #181D19;
+    --md-sys-color-surface-high: #222723;
+    --md-sys-color-surface-highest: #2D322E;
+    --md-sys-color-on-surface: #E1E3DF;
+    --md-sys-color-on-surface-variant: #C1C9C0;
+    --md-sys-color-outline: #8B938B;
+    --md-sys-color-outline-variant: #414942;
+
+    /* Dynamic Seed Tokens (Default: Sage Mint) */
+    --md-sys-color-primary: #8CD790;
+    --md-sys-color-on-primary: #003914;
+    --md-sys-color-primary-container: #095224;
+    --md-sys-color-on-primary-container: #A7F4AA;
+    --md-sys-color-secondary-container: #364B39;
+    --md-sys-color-on-secondary-container: #D2E8D3;
+    --md-sys-color-tertiary-container: #214D55;
+    --md-sys-color-on-tertiary-container: #BCEBF4;
+
+    /* Material Design 3 Motion Curves */
+    --md-ease-emphasized: cubic-bezier(0.2, 0.0, 0, 1.0);
+    --md-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+    --md-ease-accelerate: cubic-bezier(0.3, 0.0, 0.8, 0.15);
+    --md-spring-fast: cubic-bezier(0.34, 1.36, 0.24, 1.0);
+    --md-spring-default: cubic-bezier(0.24, 1.14, 0.18, 1.0);
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    background: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.45s var(--md-ease-emphasized), color 0.45s var(--md-ease-emphasized);
+  }
+  .font-display { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ---------- Material 3 Ink Ripple ---------- */
+  .m3-ripple-host {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .m3-ripple {
+    position: absolute;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.16;
+    transform: scale(0);
+    pointer-events: none;
+    animation: m3RippleAnim 0.58s var(--md-ease-decelerate) forwards;
+    z-index: 0;
+  }
+  @keyframes m3RippleAnim {
+    0% { transform: scale(0); opacity: 0.22; }
+    65% { transform: scale(1); opacity: 0.12; }
+    100% { transform: scale(1.08); opacity: 0; }
+  }
+
+  /* ---------- Staggered Page Entrance ---------- */
+  .m3-enter {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    animation: m3EnterAnim 0.52s var(--md-ease-decelerate) var(--enter-delay, 0ms) forwards;
+  }
+  @keyframes m3EnterAnim {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ---------- M3 Icon Buttons ---------- */
+  .m3-icon-btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    width: 44px; height: 44px; border-radius: 9999px;
+    background: var(--md-sys-color-surface-high);
+    color: var(--md-sys-color-on-surface-variant);
+    display: grid; place-items: center; flex: none;
+    transition: background-color 0.25s var(--md-ease-emphasized),
+                transform 0.34s var(--md-spring-fast),
+                color 0.25s var(--md-ease-emphasized);
+  }
+  .m3-icon-btn:hover {
+    background: var(--md-sys-color-surface-highest);
+    color: var(--md-sys-color-on-surface);
+    transform: translateY(-1px);
+  }
+  .m3-icon-btn:active { transform: scale(0.9); }
+
+  /* ---------- M3 Primary & Tonal Pill Buttons ---------- */
+  .m3-fab-pill {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; height: 56px;
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border-radius: 9999px !important; padding: 6px 6px 6px 24px;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.01em;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.36s var(--md-spring-fast),
+                filter 0.22s var(--md-ease-emphasized),
+                background-color 0.42s var(--md-ease-emphasized),
+                color 0.42s var(--md-ease-emphasized),
+                box-shadow 0.3s var(--md-ease-emphasized);
+  }
+  .m3-fab-pill:hover { filter: brightness(1.06); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26); }
+  .m3-fab-pill:active { transform: scale(0.97); }
+  .m3-fab-pill .m3-badge-ico {
+    position: relative; z-index: 1;
+    width: 44px; height: 44px; border-radius: 9999px !important;
+    background: var(--md-sys-color-on-primary);
+    color: var(--md-sys-color-primary);
+    display: grid; place-items: center; flex: none;
+    transition: transform 0.38s var(--md-spring-fast),
+                background-color 0.42s var(--md-ease-emphasized),
+                color 0.42s var(--md-ease-emphasized);
+  }
+  .m3-fab-pill:active .m3-badge-ico { transform: scale(0.9); }
+  .m3-fab-pill.is-running .m3-badge-ico { transform: scale(1.04); }
+
+  .m3-tonal-pill {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; height: 50px;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border-radius: 9999px !important; padding: 5px 5px 5px 22px;
+    font-weight: 700; font-size: 14px;
+    transition: transform 0.36s var(--md-spring-fast),
+                filter 0.22s var(--md-ease-emphasized),
+                background-color 0.42s var(--md-ease-emphasized),
+                color 0.42s var(--md-ease-emphasized);
+  }
+  .m3-tonal-pill:hover { filter: brightness(1.06); }
+  .m3-tonal-pill:active { transform: scale(0.97); }
+  .m3-tonal-pill .m3-badge-ico {
+    position: relative; z-index: 1;
+    width: 40px; height: 40px; border-radius: 9999px !important;
+    background: var(--md-sys-color-on-secondary-container);
+    color: var(--md-sys-color-secondary-container);
+    display: grid; place-items: center; flex: none;
+    transition: transform 0.35s var(--md-spring-fast);
+  }
+
+  .m3-tonal-sq {
+    position: relative; overflow: hidden; isolation: isolate;
+    width: 56px; height: 56px; border-radius: 22px; flex: none;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    display: grid; place-items: center;
+    transition: transform 0.36s var(--md-spring-fast),
+                border-radius 0.32s var(--md-spring-fast),
+                background-color 0.42s var(--md-ease-emphasized),
+                color 0.42s var(--md-ease-emphasized);
+  }
+  .m3-tonal-sq:hover { border-radius: 28px; }
+  .m3-tonal-sq:active { transform: scale(0.9); border-radius: 9999px; }
+
+  /* Smooth Drawer for Finish Session Button */
+  .finish-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    transition: grid-template-rows 0.38s var(--md-spring-default),
+                opacity 0.28s var(--md-ease-emphasized),
+                transform 0.38s var(--md-spring-default);
+  }
+  .finish-drawer.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .finish-drawer-inner { overflow: hidden; }
+
+  /* ---------- M3 Hero Timer Card ---------- */
+  .m3-hero-card {
+    position: relative; overflow: hidden; border-radius: 32px;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    transition: background-color 0.48s var(--md-ease-emphasized),
+                color 0.48s var(--md-ease-emphasized),
+                transform 0.42s var(--md-spring-default),
+                box-shadow 0.48s var(--md-ease-emphasized);
+  }
+  .m3-hero-card.is-running {
+    box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
+  }
+  .m3-cookie-shape {
+    transform-origin: center;
+    transition: opacity 0.4s var(--md-ease-emphasized), transform 0.6s var(--md-spring-default);
+  }
+  .m3-hero-card.is-running .m3-cookie-shape {
+    opacity: 0.2;
+    animation: m3CookieSpin 26s linear infinite;
+  }
+  @keyframes m3CookieSpin {
+    from { transform: rotate(0deg) scale(1.04); }
+    50%  { transform: rotate(180deg) scale(1.1); }
+    to   { transform: rotate(360deg) scale(1.04); }
+  }
+
+  /* ---------- M3 Segmented Button Group (Sliding Indicator) ---------- */
+  .m3-segmented {
+    position: relative;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-on-primary-container) 24%, transparent);
+    border-radius: 9999px; overflow: hidden; padding: 3px;
+    background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 7%, transparent);
+  }
+  .m3-seg-indicator {
+    position: absolute; top: 3px; bottom: 3px; left: 3px;
+    border-radius: 9999px;
+    background: var(--md-sys-color-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    transition: transform 0.38s var(--md-spring-fast),
+                width 0.38s var(--md-spring-fast),
+                background-color 0.42s var(--md-ease-emphasized);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .m3-seg-btn {
+    position: relative; z-index: 1; overflow: hidden;
+    padding: 7px 4px; font-size: 11.5px; font-weight: 700;
+    border-radius: 9999px;
+    color: var(--md-sys-color-on-primary-container);
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    transition: color 0.28s var(--md-ease-emphasized), transform 0.25s var(--md-spring-fast);
+    white-space: nowrap;
+  }
+  .m3-seg-btn:active { transform: scale(0.95); }
+  .m3-seg-btn.active {
+    color: var(--md-sys-color-on-primary);
+  }
+
+  /* Smooth Custom Stepper Drawer */
+  .custom-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.34s var(--md-spring-default),
+                opacity 0.24s var(--md-ease-emphasized),
+                margin-top 0.34s var(--md-spring-default);
+    margin-top: 0;
+  }
+  .custom-drawer.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 12px;
+  }
+  .custom-drawer-inner { overflow: hidden; }
+
+  /* ---------- M3 Linear Progress Track ---------- */
+  .m3-progress-track {
+    position: relative; height: 10px; width: 100%; border-radius: 9999px;
+    background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 18%, transparent);
+    overflow: hidden;
+  }
+  .m3-progress-fill {
+    position: relative; height: 100%; border-radius: 9999px;
+    background: var(--md-sys-color-primary);
+    transition: width 0.24s linear, background-color 0.42s var(--md-ease-emphasized);
+    overflow: hidden;
+  }
+  .m3-hero-card.is-running .m3-progress-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+    animation: m3ProgressSheen 1.8s var(--md-ease-emphasized) infinite;
+  }
+  @keyframes m3ProgressSheen {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+  }
+  .m3-progress-dot {
+    position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 9999px;
+    background: var(--md-sys-color-primary);
+  }
+
+  /* ---------- M3 Assist Chips ---------- */
+  .m3-chip {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 14px; padding: 8px 13px;
+    font-size: 12px; font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    transition: transform 0.34s var(--md-spring-fast),
+                background-color 0.35s var(--md-ease-emphasized),
+                border-color 0.35s var(--md-ease-emphasized);
+  }
+  .m3-chip:hover { transform: translateY(-1px); }
+  .m3-chip:active { transform: scale(0.94); }
+  .m3-chip.tonal-tertiary {
+    background: var(--md-sys-color-tertiary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  /* ---------- M3 Expandable Subject Card ---------- */
+  .m3-surface-card {
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 28px;
+    transition: background-color 0.42s var(--md-ease-emphasized),
+                border-color 0.42s var(--md-ease-emphasized),
+                box-shadow 0.35s var(--md-ease-emphasized);
+  }
+  .subject-tab { overflow: hidden; }
+  .subject-drawer {
+    display: grid; grid-template-rows: 0fr;
+    opacity: 0.4;
+    transition: grid-template-rows 0.38s var(--md-spring-default),
+                opacity 0.28s var(--md-ease-emphasized);
+  }
+  .subject-tab.open .subject-drawer {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .subject-drawer-inner { overflow: hidden; }
+  #subjectChevron {
+    transition: transform 0.38s var(--md-spring-fast);
+  }
+  .subject-opt {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--md-sys-color-surface-high);
+    border: 1px solid transparent;
+    border-radius: 18px; padding: 11px 13px; text-align: left;
+    color: var(--md-sys-color-on-surface);
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition: transform 0.36s var(--md-spring-fast),
+                opacity 0.26s var(--md-ease-emphasized),
+                background-color 0.25s var(--md-ease-emphasized),
+                border-color 0.25s var(--md-ease-emphasized);
+    transition-delay: var(--opt-delay, 0ms);
+  }
+  .subject-tab.open .subject-opt {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .subject-opt:hover { background: var(--md-sys-color-surface-highest); }
+  .subject-opt:active { transform: scale(0.95); }
+  .subject-opt.active {
+    background: var(--opt-container);
+    color: var(--opt-on-container);
+    border-color: var(--opt-primary);
+  }
+
+  /* ---------- M3 History List Items ---------- */
+  .hist-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 24px; padding: 13px;
+    transition: background-color 0.25s var(--md-ease-emphasized),
+                border-color 0.25s var(--md-ease-emphasized),
+                transform 0.34s var(--md-spring-fast);
+  }
+  .hist-item:hover { background: var(--md-sys-color-surface-high); transform: translateY(-1px); }
+  .hist-ico {
+    width: 44px; height: 44px; border-radius: 16px;
+    display: grid; place-items: center; flex: none;
+  }
+  .hist-title {
+    font-size: 13.5px; font-weight: 700; line-height: 1.35;
+    color: var(--md-sys-color-on-surface);
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  }
+  .tag {
+    font-size: 10.5px; font-weight: 700; padding: 3px 9px;
+    border-radius: 8px; white-space: nowrap;
+  }
+  .tag-tonal {
+    background: var(--md-sys-color-surface-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .hist-btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    width: 38px; height: 38px; border-radius: 9999px;
+    background: var(--md-sys-color-surface-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    display: grid; place-items: center; flex: none;
+    transition: transform 0.34s var(--md-spring-fast),
+                background-color 0.25s var(--md-ease-emphasized),
+                color 0.25s var(--md-ease-emphasized);
+  }
+  .hist-btn:hover {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+  .hist-btn:active { transform: scale(0.9); }
+
+  /* ---------- M3 Dialogs / Modals (Smooth Open & Close) ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    visibility: hidden; opacity: 0; pointer-events: none;
+    transition: opacity 0.26s var(--md-ease-emphasized), visibility 0.26s;
+  }
+  .modal.open {
+    visibility: visible; opacity: 1; pointer-events: auto;
+  }
+  .modal-bg {
+    position: absolute; inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.28s var(--md-ease-emphasized);
+  }
+  .modal.open .modal-bg { opacity: 1; }
+  .modal-panel {
+    position: relative; width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
+    background: var(--md-sys-color-surface-high);
+    color: var(--md-sys-color-on-surface);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 28px; padding: 24px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    transform: translateY(18px) scale(0.93);
+    opacity: 0;
+    transition: transform 0.36s var(--md-spring-default),
+                opacity 0.24s var(--md-ease-emphasized);
+  }
+  .modal.open .modal-panel {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .modal-panel::-webkit-scrollbar { width: 5px; }
+  .modal-panel::-webkit-scrollbar-thumb { background: var(--md-sys-color-outline-variant); border-radius: 9px; }
+
+  /* ---------- M3 Text Fields ---------- */
+  .field {
+    width: 100%;
+    background: var(--md-sys-color-surface-highest);
+    border: 1.5px solid var(--md-sys-color-outline-variant);
+    border-radius: 16px; padding: 12px 14px; font-size: 14px;
+    color: var(--md-sys-color-on-surface);
+    outline: none; transition: border-color 0.24s var(--md-ease-emphasized), box-shadow 0.24s var(--md-ease-emphasized); font-family: inherit;
+  }
+  .field::placeholder { color: var(--md-sys-color-outline); }
+  .field:focus {
+    border-color: var(--md-sys-color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+  }
+  textarea.field { resize: none; line-height: 1.55; }
+
+  /* ---------- M3 Dialog Action Buttons ---------- */
+  .btn-primary {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-weight: 700; border-radius: 9999px; padding: 12px 20px; font-size: 14px;
+    transition: filter 0.2s var(--md-ease-emphasized), transform 0.34s var(--md-spring-fast);
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-primary:disabled { opacity: 0.55; }
+
+  .btn-tonal {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 700; border-radius: 9999px; padding: 12px 20px; font-size: 14px;
+    transition: filter 0.2s var(--md-ease-emphasized), transform 0.34s var(--md-spring-fast);
+  }
+  .btn-tonal:hover { filter: brightness(1.06); }
+  .btn-tonal:active { transform: scale(0.96); }
+
+  .btn-danger {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: #601410; color: #F9DEDC;
+    font-weight: 700; border-radius: 9999px; padding: 12px 20px; font-size: 14px;
+    transition: filter 0.2s, transform 0.34s var(--md-spring-fast);
+  }
+  .btn-danger:active { transform: scale(0.96); }
+
+  /* ---------- Authentic Material 3 Switch ---------- */
+  .m3-switch {
+    width: 52px; height: 32px; border-radius: 9999px;
+    background: var(--md-sys-color-surface-highest);
+    border: 2px solid var(--md-sys-color-outline);
+    position: relative;
+    transition: background-color 0.28s var(--md-ease-emphasized), border-color 0.28s var(--md-ease-emphasized);
+    flex: none; cursor: pointer;
+  }
+  .m3-switch::after {
+    content: ''; position: absolute; top: 50%; left: 6px;
+    width: 16px; height: 16px; border-radius: 9999px;
+    background: var(--md-sys-color-outline);
+    transform: translateY(-50%);
+    transition: left 0.34s var(--md-spring-fast),
+                width 0.34s var(--md-spring-fast),
+                height 0.34s var(--md-spring-fast),
+                background-color 0.25s var(--md-ease-emphasized);
+  }
+  .m3-switch:active::after { width: 20px; }
+  .m3-switch.on {
+    background: var(--md-sys-color-primary);
+    border-color: var(--md-sys-color-primary);
+  }
+  .m3-switch.on::after {
+    left: 24px; width: 22px; height: 22px;
+    background: var(--md-sys-color-on-primary);
+  }
+
+  .color-dot {
+    width: 38px; height: 38px; border-radius: 9999px;
+    transition: transform 0.34s var(--md-spring-fast), border-color 0.22s;
+    border: 2px solid transparent; display: grid; place-items: center;
+  }
+  .color-dot:active { transform: scale(0.9); }
+  .color-dot.sel { border-color: var(--md-sys-color-on-surface); transform: scale(1.12); }
+
+  /* ---------- M3 Snackbar / Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 140%) scale(0.94);
+    background: var(--md-sys-color-on-surface);
+    color: var(--md-sys-color-surface);
+    font-weight: 700; font-size: 13px;
+    padding: 13px 22px; border-radius: 18px; z-index: 99;
+    opacity: 0;
+    transition: transform 0.42s var(--md-spring-default), opacity 0.26s var(--md-ease-emphasized);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+
+  /* ---------- Celebration Confetti Particles ---------- */
+  .m3-particle {
+    position: fixed; pointer-events: none; z-index: 80;
+    border-radius: 9999px;
+    animation: m3Burst 0.85s var(--md-ease-decelerate) forwards;
+  }
+  @keyframes m3Burst {
+    0%   { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(220deg); opacity: 0; }
+  }
+
+  .bar {
+    transform-origin: bottom;
+    transition: height 0.65s var(--md-spring-default), transform 0.65s var(--md-spring-default);
+  }
+  .fade-in { animation: fadeIn 0.4s var(--md-ease-decelerate) both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+
+<body class="min-h-screen">
+
+<!-- ================= APP CONTAINER ================= -->
+<div class="mx-auto w-full max-w-[430px] px-5 pt-7 pb-20">
+
+  <!-- M3 TOP APP BAR -->
+  <header class="m3-enter flex items-start justify-between gap-3" style="--enter-delay:0ms">
+    <div class="min-w-0">
+      <h1 class="font-display truncate text-[28px] font-extrabold leading-tight tracking-tight">
+        Hello, <span id="userNameLabel" class="cursor-pointer underline decoration-dotted underline-offset-4">Tasya</span>
+      </h1>
+      <div class="mt-2.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition-colors duration-300"
+           style="background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)">
+        <span>🔥</span><span id="streakLabel">0 Day Streak</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 pt-1">
+      <button id="btnThemeMode" class="m3-icon-btn" aria-label="Ganti Mode Terang/Gelap" title="Mode Terang / Gelap">
+        <i id="themeModeIcon" data-lucide="sun" class="w-[18px] h-[18px]"></i>
+      </button>
+      <button id="btnStats" class="m3-icon-btn" aria-label="Statistik" title="Statistik">
+        <i data-lucide="bar-chart-3" class="w-[18px] h-[18px]"></i>
+      </button>
+      <button id="btnSettings" class="m3-icon-btn" aria-label="Pengaturan" title="Pengaturan">
+        <i data-lucide="settings-2" class="w-[18px] h-[18px]"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- M3 HERO TIMER CARD -->
+  <section id="timerCard" class="m3-hero-card m3-enter mt-6 p-6" style="--enter-delay:55ms">
+    <!-- Material You 12-Scallop Cookie Shape Decoration -->
+    <svg class="m3-cookie-shape pointer-events-none absolute -right-7 -top-7 h-[156px] w-[156px] opacity-[0.14]" viewBox="0 0 100 100" fill="currentColor">
+      <path d="M50 2 C55 2, 58 8, 63 9 C68 10, 73 6, 78 9 C82 12, 81 18, 85 22 C88 26, 94 25, 96 30 C98 35, 93 40, 94 45 C95 50, 99 54, 98 59 C97 64, 91 66, 89 71 C87 76, 90 82, 86 86 C82 90, 76 87, 71 89 C66 91, 64 97, 59 98 C54 99, 50 95, 45 94 C40 93, 35 98, 30 96 C25 94, 26 88, 22 85 C18 81, 12 82, 9 78 C6 73, 10 68, 9 63 C8 58, 2 55, 2 50 C2 45, 8 42, 9 37 C10 32, 6 27, 9 22 C12 18, 18 19, 22 15 C26 12, 25 6, 30 4 C35 2, 40 7, 45 6 C50 5, 45 2, 50 2 Z"/>
+    </svg>
+
+    <div class="relative">
+      <button type="button" id="timerSubjectBtn" class="m3-ripple-host inline-flex items-center gap-2 rounded-full px-3 py-1 text-left transition active:scale-95"
+              style="background:color-mix(in srgb, var(--md-sys-color-on-primary-container) 11%, transparent)">
+        <span class="h-2 w-2 rounded-full" style="background:var(--md-sys-color-primary)"></span>
+        <span id="timerSubject" class="text-[12px] font-extrabold uppercase tracking-[0.12em]">Matematika</span>
+        <i data-lucide="chevron-down" class="h-3.5 w-3.5 opacity-80"></i>
+      </button>
+
+      <!-- M3 Segmented Button Row -->
+      <div id="modeRow" class="m3-segmented mt-4">
+        <div id="modeIndicator" class="m3-seg-indicator"></div>
+        <button class="m3-seg-btn" data-mode="pomo25">25m</button>
+        <button class="m3-seg-btn" data-mode="pomo50">50m</button>
+        <button class="m3-seg-btn" data-mode="custom">Custom</button>
+        <button class="m3-seg-btn" data-mode="stopwatch">Stopwatch</button>
+      </div>
+
+      <!-- Custom minutes stepper -->
+      <div id="customDrawer" class="custom-drawer">
+        <div class="custom-drawer-inner">
+          <div id="customRow" class="flex items-center gap-2 text-[12px] font-bold">
+            <button class="m3-ripple-host rounded-full px-3 py-1 text-[12px] font-extrabold transition active:scale-90"
+                    style="background:color-mix(in srgb, var(--md-sys-color-on-primary-container) 14%, transparent)"
+                    data-step="-5">−5</button>
+            <span id="customVal" class="opacity-90">30 menit</span>
+            <button class="m3-ripple-host rounded-full px-3 py-1 text-[12px] font-extrabold transition active:scale-90"
+                    style="background:color-mix(in srgb, var(--md-sys-color-on-primary-container) 14%, transparent)"
+                    data-step="5">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big M3 Display Clock -->
+      <div class="mt-5">
+        <div id="timeDisplay"
+             class="font-display select-none text-[66px] font-extrabold leading-none tracking-[-0.03em]"
+             style="font-variant-numeric: tabular-nums;">25:00</div>
+      </div>
+
+      <!-- M3 Linear Progress Indicator -->
+      <div class="m3-progress-track mt-5">
+        <div id="progressFill" class="m3-progress-fill" style="width:0%"></div>
+        <span class="m3-progress-dot"></span>
+      </div>
+
+      <!-- M3 Controls -->
+      <div class="mt-5 flex items-center gap-2.5">
+        <button id="btnStart" class="m3-fab-pill flex-1">
+          <span id="btnStartLabel" class="relative z-[1]">Mulai Fokus</span>
+          <span class="m3-badge-ico" id="btnStartIcon"><i data-lucide="play" class="w-5 h-5"></i></span>
+        </button>
+        <button id="btnReset" class="m3-tonal-sq" aria-label="Reset">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="finishDrawer" class="finish-drawer">
+        <div class="finish-drawer-inner">
+          <button id="btnFinish" class="m3-tonal-pill mt-2.5">
+            <span class="relative z-[1]">Selesai Sesi</span>
+            <span class="m3-badge-ico"><i data-lucide="check" class="w-5 h-5"></i></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3 ASSIST CHIPS -->
+  <div class="m3-enter mt-3.5 flex flex-wrap gap-2" style="--enter-delay:110ms">
+    <div class="m3-chip">
+      <i data-lucide="clock" class="w-[15px] h-[15px]" style="color:var(--md-sys-color-primary)"></i>
+      <span id="metaTotal">0m Total</span>
+    </div>
+    <div class="m3-chip">
+      <i data-lucide="book-open" class="w-[15px] h-[15px]" style="color:var(--md-sys-color-primary)"></i>
+      <span id="metaSessions">0 Sesi</span>
+    </div>
+    <button id="btnShare" class="m3-chip tonal-tertiary">
+      <i data-lucide="sparkles" class="w-[15px] h-[15px]"></i>
+      <span>Flexing Card</span>
+    </button>
+  </div>
+
+  <!-- M3 EXPANDABLE SUBJECT CARD -->
+  <section class="m3-enter mt-5" style="--enter-delay:165ms">
+    <div id="subjectAccordion" class="m3-surface-card subject-tab">
+      <button type="button" id="btnToggleSubjects" class="m3-ripple-host flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left" aria-expanded="false">
+        <div class="flex min-w-0 items-center gap-3">
+          <span id="activeSubjectDot" class="grid h-9 w-9 flex-none place-items-center rounded-2xl transition-colors duration-300"
+                style="background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)">
+            <i data-lucide="layers" class="h-4 w-4"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Mau belajar mapel apa hari ini?</p>
+            <div class="mt-0.5 flex items-center gap-2">
+              <span id="activeSubjectTabName" class="truncate text-[14px] font-extrabold">Matematika</span>
+              <span id="activeSubjectTabDur" class="rounded-lg px-2 py-0.5 text-[10.5px] font-bold"
+                    style="background:var(--md-sys-color-surface-highest);color:var(--md-sys-color-on-surface-variant)">0m</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition-colors duration-300"
+             style="background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)">
+          <span id="subjectToggleLabel">Pilih</span>
+          <i id="subjectChevron" data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+        </div>
+      </button>
+
+      <div id="subjectDrawer" class="subject-drawer">
+        <div class="subject-drawer-inner">
+          <div class="px-3.5 pb-3.5 pt-2.5" style="border-top:1px solid var(--md-sys-color-outline-variant)">
+            <div id="subjectGrid" class="grid grid-cols-2 gap-2"></div>
+            <button type="button" id="btnAddSubjectTab"
+                    class="m3-ripple-host mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed py-2.5 text-[12px] font-bold transition active:scale-[0.98]"
+                    style="border-color:var(--md-sys-color-outline);color:var(--md-sys-color-primary)">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              <span>Tambah / Kelola Mapel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3 NOTES CARD -->
+  <section class="m3-enter mt-7" style="--enter-delay:220ms">
+    <div class="mb-2.5 flex items-end justify-between px-1">
+      <h2 class="font-display text-[16px] font-extrabold tracking-tight">Catatan Belajar</h2>
+      <span class="text-[11px] font-semibold" style="color:var(--md-sys-color-on-surface-variant)">otomatis tersimpan di sesi</span>
+    </div>
+    <div class="m3-surface-card p-3.5">
+      <textarea id="noteInput" rows="3" class="field !border-0 !bg-transparent !px-1 !py-1"
+        placeholder="Tulis ringkasan materi, rumus, atau hal yang belum kamu pahami…"></textarea>
+      <div class="mt-2 flex items-center justify-between gap-2 px-1">
+        <span class="text-[11px] font-semibold" style="color:var(--md-sys-color-outline)">Catatan menempel pada sesi</span>
+        <button id="btnSaveNote" class="m3-ripple-host rounded-full px-4 py-2 text-[12px] font-bold transition hover:brightness-105 active:scale-95"
+                style="background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)">
+          Simpan Catatan
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3 HISTORY SECTION -->
+  <section class="m3-enter mt-7" style="--enter-delay:275ms">
+    <div class="mb-2.5 flex items-center justify-between px-1">
+      <div class="flex items-baseline gap-2">
+        <h2 class="font-display text-[16px] font-extrabold tracking-tight">Riwayat Sesi</h2>
+        <span id="historyCount" class="text-[11px] font-semibold" style="color:var(--md-sys-color-on-surface-variant)">0 entri</span>
+      </div>
+      <button id="btnClearHistory" class="m3-ripple-host hidden rounded-full px-3 py-1 text-[11px] font-bold transition active:scale-95"
+              style="background:#601410;color:#F9DEDC">
+        Kosongkan
+      </button>
+    </div>
+    <div id="historyList" class="space-y-2.5"></div>
+  </section>
+
+  <p class="mt-10 text-center text-[11px] font-semibold" style="color:var(--md-sys-color-outline)">
+    Study Timer · Fokus Hari Ini ✨
+  </p>
+</div>
+
+<!-- ================= MODAL: SETTINGS ================= -->
+<div id="settingsModal" class="modal">
+  <div class="modal-bg" data-close="settingsModal"></div>
+  <div class="modal-panel">
+    <div class="mb-5 flex items-center justify-between">
+      <h3 class="font-display text-lg font-extrabold">Pengaturan</h3>
+      <button class="m3-icon-btn !h-9 !w-9" data-close="settingsModal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <label class="mb-1.5 block text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Nama Kamu</label>
+    <input id="setName" class="field" placeholder="Tasya" />
+
+    <div class="my-5 h-px" style="background:var(--md-sys-color-outline-variant)"></div>
+
+    <div class="mb-1.5 flex items-center gap-2">
+      <i data-lucide="webhook" class="w-4 h-4" style="color:var(--md-sys-color-primary)"></i>
+      <label class="block text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Discord Webhook URL</label>
+    </div>
+    <input id="setWebhook" class="field" placeholder="https://discord.com/api/webhooks/…" />
+    <p class="mt-1.5 text-[11px] font-medium leading-relaxed" style="color:var(--md-sys-color-outline)">
+      Laporan sesi akan dikirim sebagai Rich Embed ke channel Discord kamu.
+    </p>
+
+    <div class="mt-4 flex items-center justify-between rounded-2xl px-4 py-3" style="background:var(--md-sys-color-surface-highest)">
+      <div>
+        <p class="text-[13px] font-bold">Auto-Send</p>
+        <p class="text-[11px] font-medium" style="color:var(--md-sys-color-on-surface-variant)">Kirim otomatis tiap sesi selesai</p>
+      </div>
+      <div id="autoSendToggle" class="m3-switch"></div>
+    </div>
+
+    <div class="mt-5 flex gap-2">
+      <button id="btnTestWebhook" class="btn-tonal flex-1">Test Kirim</button>
+      <button id="btnSaveSettings" class="btn-primary flex-1">Simpan</button>
+    </div>
+
+    <div class="my-5 h-px" style="background:var(--md-sys-color-outline-variant)"></div>
+    <button id="btnResetData" class="w-full text-center text-[11.5px] font-bold transition hover:opacity-80" style="color:#FFB4AB">
+      Reset semua data belajar
+    </button>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD / MANAGE SUBJECT ================= -->
+<div id="subjectModal" class="modal">
+  <div class="modal-bg" data-close="subjectModal"></div>
+  <div class="modal-panel">
+    <div class="mb-5 flex items-center justify-between">
+      <h3 class="font-display text-lg font-extrabold">Tambah Mapel</h3>
+      <button class="m3-icon-btn !h-9 !w-9" data-close="subjectModal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <label class="mb-1.5 block text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Nama Mata Pelajaran</label>
+    <input id="newSubjectName" class="field" placeholder="Contoh: Kimia" maxlength="28" />
+
+    <label class="mb-2 mt-4 block text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Dynamic Seed Color</label>
+    <div id="colorRow" class="flex gap-2.5">
+      <button type="button" class="color-dot sel" data-color="mint" style="background:#8CD790" title="Sage Mint"></button>
+      <button type="button" class="color-dot" data-color="peach" style="background:#FFB59D" title="Terracotta Peach"></button>
+      <button type="button" class="color-dot" data-color="yellow" style="background:#E5C449" title="Butter Amber"></button>
+      <button type="button" class="color-dot" data-color="lavender" style="background:#D0BCFF" title="Material Lavender"></button>
+      <button type="button" class="color-dot" data-color="sky" style="background:#90CEF4" title="Ocean Sky"></button>
+    </div>
+
+    <button id="btnAddSubject" class="btn-primary mt-5 w-full">Tambah Mapel</button>
+
+    <div class="my-5 h-px" style="background:var(--md-sys-color-outline-variant)"></div>
+    <p class="mb-2.5 text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Kelola Mapel</p>
+    <div id="subjectManage" class="space-y-2"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL: STATS ================= -->
+<div id="statsModal" class="modal">
+  <div class="modal-bg" data-close="statsModal"></div>
+  <div class="modal-panel">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="font-display text-lg font-extrabold">Statistik Belajar</h3>
+      <button class="m3-icon-btn !h-9 !w-9" data-close="statsModal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="statsBody"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL: SHARE / FLEXING CARD ================= -->
+<div id="shareModal" class="modal">
+  <div class="modal-bg" data-close="shareModal"></div>
+  <div class="modal-panel" style="max-width:380px">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="font-display text-lg font-extrabold">Flexing Card</h3>
+      <button class="m3-icon-btn !h-9 !w-9" data-close="shareModal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <div id="themeRow" class="mb-4 flex gap-1.5">
+      <button type="button" class="flex-1 rounded-full py-2 text-[11px] font-extrabold transition" data-theme="mint" style="background:#8CD790;color:#003914">Mint</button>
+      <button type="button" class="flex-1 rounded-full py-2 text-[11px] font-extrabold transition" data-theme="peach" style="background:#FFB59D;color:#561E0B">Peach</button>
+      <button type="button" class="flex-1 rounded-full py-2 text-[11px] font-extrabold transition" data-theme="lavender" style="background:#D0BCFF;color:#381E72">Lavender</button>
+      <button type="button" class="flex-1 rounded-full py-2 text-[11px] font-extrabold transition" data-theme="dark" style="background:#222723;color:#E1E3DF">Dark</button>
+    </div>
+
+    <div class="flex justify-center">
+      <div id="shareCard" style="width:320px;height:400px;border-radius:30px;padding:24px;display:flex;flex-direction:column;box-sizing:border-box;"></div>
+    </div>
+
+    <button id="btnDownload" class="btn-primary mt-5 w-full">Download PNG</button>
+    <p class="mt-2 text-center text-[11px] font-medium" style="color:var(--md-sys-color-outline)">Rasio 4:5 · siap untuk IG Story / WhatsApp Status</p>
+  </div>
+</div>
+
+<!-- ================= MODAL: NOTE DETAIL ================= -->
+<div id="noteModal" class="modal">
+  <div class="modal-bg" data-close="noteModal"></div>
+  <div class="modal-panel">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="font-display text-lg font-extrabold">Detail Sesi</h3>
+      <button class="m3-icon-btn !h-9 !w-9" data-close="noteModal"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="noteMeta" class="mb-4"></div>
+    <label class="mb-1.5 block text-[12px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Catatan</label>
+    <textarea id="noteEdit" rows="6" class="field" placeholder="Belum ada catatan…"></textarea>
+    <div class="mt-5 flex gap-2">
+      <button id="btnDeleteNote" class="btn-danger">Hapus</button>
+      <button id="btnSaveNoteEdit" class="btn-primary flex-1">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- M3 SNACKBAR / TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   STUDY TIMER — Material You (Material Design 3 Expressive)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---------------- Helpers ---------------- */
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const pad2 = n => String(n).padStart(2, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+
+  const dayKey = ts => {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  };
+  const startOfToday = () => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  };
+
+  function fmtClock(totalSec) {
+    totalSec = Math.max(0, Math.round(totalSec));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
+  }
+
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    if (m > 0) return `${m}m`;
+    return sec > 0 ? `${sec}s` : '0m';
+  }
+
+  const fmtDateShort = ts => new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  const fmtDateLong  = ts => new Date(ts).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  /* ---------------- Material You Dynamic Tonal Schemes ---------------- */
+  const SCHEMES = {
+    mint: {
+      dec: 9230224,
+      dark: {
+        primary: '#8CD790', onPrimary: '#003914',
+        primaryContainer: '#095224', onPrimaryContainer: '#A7F4AA',
+        secondaryContainer: '#364B39', onSecondaryContainer: '#D2E8D3',
+        tertiaryContainer: '#214D55', onTertiaryContainer: '#BCEBF4'
+      },
+      light: {
+        primary: '#1E6C30', onPrimary: '#FFFFFF',
+        primaryContainer: '#A7F4AA', onPrimaryContainer: '#002108',
+        secondaryContainer: '#D2E8D3', onSecondaryContainer: '#0E1F12',
+        tertiaryContainer: '#BCEBF4', onTertiaryContainer: '#001F25'
+      }
+    },
+    peach: {
+      dec: 16758173,
+      dark: {
+        primary: '#FFB59D', onPrimary: '#561E0B',
+        primaryContainer: '#72351F', onPrimaryContainer: '#FFDBD0',
+        secondaryContainer: '#5D4036', onSecondaryContainer: '#FFDBD0',
+        tertiaryContainer: '#4E472A', onTertiaryContainer: '#EFE2BC'
+      },
+      light: {
+        primary: '#8F4C34', onPrimary: '#FFFFFF',
+        primaryContainer: '#FFDBD0', onPrimaryContainer: '#390C00',
+        secondaryContainer: '#FFDBD0', onSecondaryContainer: '#2C150E',
+        tertiaryContainer: '#EFE2BC', onTertiaryContainer: '#201B04'
+      }
+    },
+    yellow: {
+      dec: 15057993,
+      dark: {
+        primary: '#E5C449', onPrimary: '#3B2F00',
+        primaryContainer: '#564500', onPrimaryContainer: '#FFE073',
+        secondaryContainer: '#4E462A', onSecondaryContainer: '#EFE1BC',
+        tertiaryContainer: '#2C4E38', onTertiaryContainer: '#C4EED0'
+      },
+      light: {
+        primary: '#725C00', onPrimary: '#FFFFFF',
+        primaryContainer: '#FFE073', onPrimaryContainer: '#231B00',
+        secondaryContainer: '#EFE1BC', onSecondaryContainer: '#201B04',
+        tertiaryContainer: '#C4EED0', onTertiaryContainer: '#042110'
+      }
+    },
+    lavender: {
+      dec: 13679871,
+      dark: {
+        primary: '#D0BCFF', onPrimary: '#381E72',
+        primaryContainer: '#4F378B', onPrimaryContainer: '#EADDFF',
+        secondaryContainer: '#4A4458', onSecondaryContainer: '#E8DEF8',
+        tertiaryContainer: '#633B48', onTertiaryContainer: '#FFD8E4'
+      },
+      light: {
+        primary: '#6750A4', onPrimary: '#FFFFFF',
+        primaryContainer: '#EADDFF', onPrimaryContainer: '#21005D',
+        secondaryContainer: '#E8DEF8', onSecondaryContainer: '#1D192B',
+        tertiaryContainer: '#FFD8E4', onTertiaryContainer: '#31111D'
+      }
+    },
+    sky: {
+      dec: 9490164,
+      dark: {
+        primary: '#90CEF4', onPrimary: '#00344C',
+        primaryContainer: '#004C6D', onPrimaryContainer: '#C4E7FF',
+        secondaryContainer: '#354A54', onSecondaryContainer: '#D1E5F0',
+        tertiaryContainer: '#4B4163', onTertiaryContainer: '#E9DDFF'
+      },
+      light: {
+        primary: '#1A6585', onPrimary: '#FFFFFF',
+        primaryContainer: '#C4E7FF', onPrimaryContainer: '#001E2E',
+        secondaryContainer: '#D1E5F0', onSecondaryContainer: '#0A1E28',
+        tertiaryContainer: '#E9DDFF', onTertiaryContainer: '#1F1635'
+      }
+    },
+    dark: {
+      dec: 2238243,
+      dark: {
+        primary: '#90CEF4', onPrimary: '#00344C',
+        primaryContainer: '#004C6D', onPrimaryContainer: '#C4E7FF',
+        secondaryContainer: '#354A54', onSecondaryContainer: '#D1E5F0',
+        tertiaryContainer: '#4B4163', onTertiaryContainer: '#E9DDFF'
+      },
+      light: {
+        primary: '#1A6585', onPrimary: '#FFFFFF',
+        primaryContainer: '#C4E7FF', onPrimaryContainer: '#001E2E',
+        secondaryContainer: '#D1E5F0', onSecondaryContainer: '#0A1E28',
+        tertiaryContainer: '#E9DDFF', onTertiaryContainer: '#1F1635'
+      }
+    }
+  };
+
+  const SURFACE_PALETTE = {
+    dark: {
+      background: '#101411',
+      surface: '#101411',
+      surfaceContainer: '#181D19',
+      surfaceHigh: '#222723',
+      surfaceHighest: '#2D322E',
+      onSurface: '#E1E3DF',
+      onSurfaceVariant: '#C1C9C0',
+      outline: '#8B938B',
+      outlineVariant: '#414942'
+    },
+    light: {
+      background: '#F6FBF4',
+      surface: '#F6FBF4',
+      surfaceContainer: '#EAEFE8',
+      surfaceHigh: '#E4E9E2',
+      surfaceHighest: '#DEE4DD',
+      onSurface: '#181D19',
+      onSurfaceVariant: '#414942',
+      outline: '#717971',
+      outlineVariant: '#C1C9C0'
+    }
+  };
+
+  function getScheme(colorKey) {
+    const mode = state && state.themeMode === 'light' ? 'light' : 'dark';
+    const entry = SCHEMES[colorKey] || SCHEMES.mint;
+    return entry[mode];
+  }
+
+  function applyDynamicTheme(colorKey) {
+    const mode = state && state.themeMode === 'light' ? 'light' : 'dark';
+    const surf = SURFACE_PALETTE[mode];
+    const dyn = getScheme(colorKey);
+    const root = document.documentElement.style;
+
+    root.setProperty('--md-sys-color-background', surf.background);
+    root.setProperty('--md-sys-color-surface', surf.surface);
+    root.setProperty('--md-sys-color-surface-container', surf.surfaceContainer);
+    root.setProperty('--md-sys-color-surface-high', surf.surfaceHigh);
+    root.setProperty('--md-sys-color-surface-highest', surf.surfaceHighest);
+    root.setProperty('--md-sys-color-on-surface', surf.onSurface);
+    root.setProperty('--md-sys-color-on-surface-variant', surf.onSurfaceVariant);
+    root.setProperty('--md-sys-color-outline', surf.outline);
+    root.setProperty('--md-sys-color-outline-variant', surf.outlineVariant);
+
+    root.setProperty('--md-sys-color-primary', dyn.primary);
+    root.setProperty('--md-sys-color-on-primary', dyn.onPrimary);
+    root.setProperty('--md-sys-color-primary-container', dyn.primaryContainer);
+    root.setProperty('--md-sys-color-on-primary-container', dyn.onPrimaryContainer);
+    root.setProperty('--md-sys-color-secondary-container', dyn.secondaryContainer);
+    root.setProperty('--md-sys-color-on-secondary-container', dyn.onSecondaryContainer);
+    root.setProperty('--md-sys-color-tertiary-container', dyn.tertiaryContainer);
+    root.setProperty('--md-sys-color-on-tertiary-container', dyn.onTertiaryContainer);
+
+    const metaTheme = $('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', surf.background);
+
+    const icon = $('#themeModeIcon');
+    if (icon) icon.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+  }
+
+  /* ---------------- Storage ---------------- */
+  const STORAGE_KEY = 'study-timer-m3-v2';
+
+  function seedState() {
+    const subjects = [
+      { id: 'm1', name: 'Matematika',     color: 'mint'     },
+      { id: 'm2', name: 'Fisika',         color: 'peach'    },
+      { id: 'm3', name: 'Coding',         color: 'yellow'   },
+      { id: 'm4', name: 'Bahasa Inggris', color: 'lavender' }
+    ];
+    return {
+      user: { name: 'Tasya' },
+      themeMode: 'dark',
+      webhook: { url: '', autoSend: false },
+      subjects,
+      activeSubjectId: 'm1',
+      sessions: []
+    };
+  }
+
+  let state;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        state = Object.assign(seedState(), JSON.parse(raw));
+      } else {
+        state = seedState();
+      }
+    } catch (e) {
+      state = seedState();
+    }
+    if (!Array.isArray(state.subjects) || !state.subjects.length) state.subjects = seedState().subjects;
+    if (!state.subjects.some(s => s.id === state.activeSubjectId)) state.activeSubjectId = state.subjects[0].id;
+    if (!Array.isArray(state.sessions)) state.sessions = [];
+    if (!state.webhook) state.webhook = { url: '', autoSend: false };
+    if (!state.user) state.user = { name: 'Tasya' };
+    if (!state.themeMode) state.themeMode = 'dark';
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const activeSubject = () => state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
+  const todaySessions = () => { const k = dayKey(Date.now()); return state.sessions.filter(s => dayKey(s.ts) === k); };
+  const totalTodaySec = () => todaySessions().reduce((a, b) => a + b.seconds, 0);
+
+  /* ---------------- Snackbar / Toast ---------------- */
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ---------------- Material 3 Ink Ripple & Celebration ---------------- */
+  function attachRipples() {
+    const RIPPLE_SELECTOR = '.m3-fab-pill, .m3-tonal-pill, .m3-tonal-sq, .m3-icon-btn, .m3-seg-btn, .m3-chip, .subject-opt, .hist-btn, .btn-primary, .btn-tonal, .btn-danger, .m3-ripple-host';
+    document.addEventListener('pointerdown', e => {
+      const host = e.target.closest(RIPPLE_SELECTOR);
+      if (!host || host.disabled) return;
+      const rect = host.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2.1;
+      const ripple = document.createElement('span');
+      ripple.className = 'm3-ripple';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      host.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    }, { passive: true });
+  }
+
+  function spawnCelebration() {
+    const card = $('#timerCard');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = [
+      'var(--md-sys-color-primary)',
+      'var(--md-sys-color-on-primary-container)',
+      'var(--md-sys-color-on-tertiary-container)'
+    ];
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('span');
+      p.className = 'm3-particle';
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+      const dist = 75 + Math.random() * 75;
+      const sz = 6 + Math.random() * 5;
+      p.style.width = `${sz}px`;
+      p.style.height = `${sz}px`;
+      p.style.left = `${cx}px`;
+      p.style.top = `${cy}px`;
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+      document.body.appendChild(p);
+      p.addEventListener('animationend', () => p.remove(), { once: true });
+    }
+  }
+
+  /* ---------------- Web Audio Notification Chime ---------------- */
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const notes = [880, 1108.73, 1318.51];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t0 = now + i * 0.13;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.8);
+      });
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 2400);
+    } catch (e) {}
+  }
+
+  /* ---------------- Timer Engine ---------------- */
+  const timer = {
+    mode: 'pomo25',
+    customMinutes: 30,
+    running: false,
+    totalMs: 25 * 60 * 1000,
+    elapsedMs: 0,
+    lastTs: 0,
+    iv: null
+  };
+
+  function totalForMode(mode) {
+    if (mode === 'pomo25') return 25 * 60 * 1000;
+    if (mode === 'pomo50') return 50 * 60 * 1000;
+    if (mode === 'custom') return Math.max(1, timer.customMinutes) * 60 * 1000;
+    return 0;
+  }
+
+  function stopTick() {
+    if (timer.iv) {
+      clearInterval(timer.iv);
+      timer.iv = null;
+    }
+  }
+
+  function tick() {
+    if (!timer.running) return;
+    const now = Date.now();
+    timer.elapsedMs += now - timer.lastTs;
+    timer.lastTs = now;
+
+    if (timer.totalMs > 0 && timer.elapsedMs >= timer.totalMs) {
+      timer.elapsedMs = timer.totalMs;
+      updateTimeDisplay();
+      finishSession(true);
+      return;
+    }
+    updateTimeDisplay();
+  }
+
+  function updateTimeDisplay() {
+    const remainMs = timer.totalMs > 0 ? Math.max(0, timer.totalMs - timer.elapsedMs) : timer.elapsedMs;
+    $('#timeDisplay').textContent = fmtClock(remainMs / 1000);
+
+    let pct;
+    if (timer.totalMs > 0) pct = Math.min(100, (timer.elapsedMs / timer.totalMs) * 100);
+    else pct = Math.min(100, (timer.elapsedMs / 3600000) * 100);
+    $('#progressFill').style.width = pct + '%';
+  }
+
+  function startTimer() {
+    if (timer.running) return;
+    if (timer.totalMs > 0 && timer.elapsedMs >= timer.totalMs) timer.elapsedMs = 0;
+    timer.running = true;
+    timer.lastTs = Date.now();
+    stopTick();
+    timer.iv = setInterval(tick, 200);
+    renderTimer();
+  }
+
+  function pauseTimer() {
+    if (!timer.running) return;
+    tick();
+    timer.running = false;
+    stopTick();
+    renderTimer();
+  }
+
+  function resetTimer() {
+    timer.running = false;
+    stopTick();
+    timer.elapsedMs = 0;
+    renderTimer();
+  }
+
+  function setMode(mode) {
+    timer.mode = mode;
+    timer.running = false;
+    stopTick();
+    timer.elapsedMs = 0;
+    timer.totalMs = totalForMode(mode);
+    renderTimer();
+  }
+
+  /* ---------------- Session Completion ---------------- */
+  function finishSession(auto) {
+    const seconds = Math.round(timer.elapsedMs / 1000);
+    timer.running = false;
+    stopTick();
+
+    if (seconds < 1) {
+      timer.elapsedMs = 0;
+      renderTimer();
+      if (!auto) toast('Belum ada waktu yang tercatat ⏱️');
+      return;
+    }
+
+    const subj = activeSubject();
+    const noteEl = $('#noteInput');
+    const note = noteEl.value.trim();
+
+    const session = {
+      id: uid(),
+      subjectId: subj.id,
+      subjectName: subj.name,
+      color: subj.color,
+      seconds,
+      note,
+      ts: Date.now()
+    };
+
+    state.sessions.push(session);
+    saveState();
+
+    timer.elapsedMs = 0;
+    noteEl.value = '';
+
+    renderAll();
+    playChime();
+    spawnCelebration();
+    toast(`Sesi ${fmtDur(seconds)} tersimpan 🎉`);
+
+    if (state.webhook.autoSend && state.webhook.url) {
+      sendDiscord(session).then(res => {
+        if (res.ok) toast('Laporan terkirim ke Discord ✅');
+        else toast('Gagal kirim Discord: ' + res.error);
+      });
+    }
+  }
+
+  /* ---------------- Rendering ---------------- */
+  function renderHeader() {
+    $('#userNameLabel').textContent = state.user.name || 'Sahabat';
+    $('#streakLabel').textContent = computeStreak() + ' Day Streak';
+  }
+
+  function computeStreak() {
+    const days = new Set(state.sessions.map(s => dayKey(s.ts)));
+    if (!days.size) return 0;
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    if (!days.has(dayKey(d.getTime()))) {
+      d.setDate(d.getDate() - 1);
+      if (!days.has(dayKey(d.getTime()))) return 0;
+    }
+    let streak = 0;
+    while (days.has(dayKey(d.getTime()))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  let subjectTabOpen = false;
+
+  function setSubjectTabOpen(open) {
+    subjectTabOpen = !!open;
+    const acc = $('#subjectAccordion');
+    const btn = $('#btnToggleSubjects');
+    const chev = $('#subjectChevron');
+    const lbl = $('#subjectToggleLabel');
+    if (acc) acc.classList.toggle('open', subjectTabOpen);
+    if (btn) btn.setAttribute('aria-expanded', subjectTabOpen ? 'true' : 'false');
+    if (chev) chev.style.transform = subjectTabOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    if (lbl) lbl.textContent = subjectTabOpen ? 'Tutup' : 'Pilih';
+  }
+
+  function renderSubjects() {
+    const todays = todaySessions();
+    const active = activeSubject();
+    const activeSecs = todays.filter(x => x.subjectId === active.id).reduce((a, b) => a + b.seconds, 0);
+
+    $('#activeSubjectTabName').textContent = active.name;
+    $('#activeSubjectTabDur').textContent = activeSecs > 0 ? fmtDur(activeSecs) : '0m';
+
+    $('#subjectGrid').innerHTML = state.subjects.map((s, idx) => {
+      const isSelected = s.id === state.activeSubjectId;
+      const sc = getScheme(s.color);
+      const secs = todays.filter(x => x.subjectId === s.id).reduce((a, b) => a + b.seconds, 0);
+      const badgeStyle = isSelected
+        ? `background:color-mix(in srgb, ${sc.onSecondaryContainer} 14%, transparent);color:${sc.onSecondaryContainer}`
+        : 'background:var(--md-sys-color-surface-highest);color:var(--md-sys-color-on-surface-variant)';
+
+      return `<button type="button" class="subject-opt ${isSelected ? 'active' : ''}"
+        style="--opt-container:${sc.secondaryContainer};--opt-on-container:${sc.onSecondaryContainer};--opt-primary:${sc.primary};--opt-delay:${idx * 35}ms" data-subject="${s.id}">
+        <span class="flex min-w-0 items-center gap-2">
+          ${isSelected
+            ? `<i data-lucide="check" class="h-3.5 w-3.5 flex-none"></i>`
+            : `<span class="h-2.5 w-2.5 flex-none rounded-full" style="background:${sc.primary}"></span>`}
+          <span class="truncate text-[12.5px] font-extrabold">${esc(s.name)}</span>
+        </span>
+        <span class="flex-none rounded-lg px-2 py-0.5 text-[10px] font-bold" style="${badgeStyle}">
+          ${secs > 0 ? fmtDur(secs) : '0m'}
+        </span>
+      </button>`;
+    }).join('');
+
+    refreshIcons();
+  }
+
+  function positionModeIndicator() {
+    const activeBtn = $('#modeRow .m3-seg-btn.active');
+    const indicator = $('#modeIndicator');
+    if (!activeBtn || !indicator) return;
+    indicator.style.width = activeBtn.offsetWidth + 'px';
+    indicator.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
+  }
+
+  function renderTimer() {
+    const subj = activeSubject();
+    applyDynamicTheme(subj.color);
+
+    const card = $('#timerCard');
+    if (card) card.classList.toggle('is-running', timer.running);
+
+    $('#timerSubject').textContent = subj.name;
+
+    // M3 Segmented buttons
+    const modeLabels = { pomo25: '25m', pomo50: '50m', custom: 'Custom', stopwatch: 'Stopwatch' };
+    $$('#modeRow .m3-seg-btn').forEach(btn => {
+      const isActive = btn.dataset.mode === timer.mode;
+      btn.classList.toggle('active', isActive);
+      const label = modeLabels[btn.dataset.mode] || btn.textContent;
+      btn.innerHTML = isActive
+        ? `<i data-lucide="check" class="h-3.5 w-3.5"></i><span>${label}</span>`
+        : `<span>${label}</span>`;
+    });
+
+    // Custom drawer
+    const customDrawer = $('#customDrawer');
+    if (customDrawer) customDrawer.classList.toggle('open', timer.mode === 'custom');
+    $('#customVal').textContent = timer.customMinutes + ' menit';
+
+    // Start button
+    const startBtn = $('#btnStart');
+    if (startBtn) startBtn.classList.toggle('is-running', timer.running);
+    const label = timer.running ? 'Jeda Dulu' : (timer.elapsedMs > 0 ? 'Lanjutkan' : 'Mulai Fokus');
+    $('#btnStartLabel').textContent = label;
+    $('#btnStartIcon').innerHTML = `<i data-lucide="${timer.running ? 'pause' : 'play'}" class="w-5 h-5"></i>`;
+
+    // Finish drawer
+    const finishDrawer = $('#finishDrawer');
+    if (finishDrawer) finishDrawer.classList.toggle('open', timer.elapsedMs > 0);
+
+    updateTimeDisplay();
+    refreshIcons();
+    requestAnimationFrame(positionModeIndicator);
+  }
+
+  function renderMeta() {
+    const todays = todaySessions();
+    const secs = todays.reduce((a, b) => a + b.seconds, 0);
+    $('#metaTotal').textContent = fmtDur(secs) + ' Total';
+    $('#metaSessions').textContent = todays.length + ' Sesi';
+  }
+
+  function renderHistory() {
+    const list = $('#historyList');
+    const clearBtn = $('#btnClearHistory');
+    const items = [...state.sessions].sort((a, b) => b.ts - a.ts).slice(0, 40);
+
+    $('#historyCount').textContent = state.sessions.length + ' entri';
+    if (clearBtn) clearBtn.classList.toggle('hidden', state.sessions.length === 0);
+
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="rounded-[24px] border border-dashed px-5 py-8 text-center" style="border-color:var(--md-sys-color-outline-variant)">
+          <p class="text-[13px] font-bold" style="color:var(--md-sys-color-on-surface-variant)">Riwayat sesi masih kosong</p>
+          <p class="mt-1 text-[11px] font-medium" style="color:var(--md-sys-color-outline)">Mulai fokus pertamamu hari ini ✨</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(s => {
+      const sc = getScheme(s.color);
+      const title = s.note ? s.note : 'Sesi ' + s.subjectName;
+      const dur = s.seconds > 0 ? fmtDur(s.seconds) : 'Catatan';
+      return `
+        <div class="hist-item fade-in">
+          <div class="hist-ico" style="background:${sc.primaryContainer};color:${sc.onPrimaryContainer}">
+            <i data-lucide="${s.seconds > 0 ? 'book-open' : 'file-text'}" class="w-[18px] h-[18px]"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="hist-title">${esc(title)}</p>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span class="tag" style="background:${sc.secondaryContainer};color:${sc.onSecondaryContainer}">${esc(s.subjectName)}</span>
+              <span class="tag tag-tonal">${dur}</span>
+              <span class="text-[10px] font-bold" style="color:var(--md-sys-color-outline)">${fmtDateShort(s.ts)}</span>
+            </div>
+          </div>
+          <button class="hist-btn" data-open="${s.id}" aria-label="Lihat catatan">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </button>
+        </div>`;
+    }).join('');
+
+    refreshIcons();
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderSubjects();
+    renderTimer();
+    renderMeta();
+    renderHistory();
+  }
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (e) {}
+    }
+  }
+
+  /* ---------------- Modals ---------------- */
+  function openModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    refreshIcons();
+  }
+
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.remove('open');
+    if (!$$('.modal.open').length) document.body.style.overflow = '';
+  }
+
+  /* ---------------- Subject Modal ---------------- */
+  let newSubjectColor = 'mint';
+
+  function openSubjectModal() {
+    newSubjectColor = 'mint';
+    $('#newSubjectName').value = '';
+    $$('#colorRow .color-dot').forEach(d => d.classList.toggle('sel', d.dataset.color === 'mint'));
+    renderSubjectManage();
+    openModal('subjectModal');
+    setTimeout(() => $('#newSubjectName').focus(), 250);
+  }
+
+  function renderSubjectManage() {
+    $('#subjectManage').innerHTML = state.subjects.map(s => {
+      const sc = getScheme(s.color);
+      return `
+        <div class="flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5" style="background:var(--md-sys-color-surface-highest)">
+          <span class="h-3.5 w-3.5 flex-none rounded-full" style="background:${sc.primary}"></span>
+          <span class="min-w-0 flex-1 truncate text-[13px] font-bold">${esc(s.name)}</span>
+          <button type="button" class="m3-icon-btn !h-8 !w-8" data-del-subject="${s.id}" aria-label="Hapus">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>`;
+    }).join('');
+    refreshIcons();
+  }
+
+  function addSubject() {
+    const name = $('#newSubjectName').value.trim();
+    if (!name) { toast('Nama mapel tidak boleh kosong'); return; }
+    if (state.subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+      toast('Mapel sudah ada');
+      return;
+    }
+    const subj = { id: uid(), name, color: newSubjectColor };
+    state.subjects.push(subj);
+    state.activeSubjectId = subj.id;
+    saveState();
+    $('#newSubjectName').value = '';
+    renderAll();
+    renderSubjectManage();
+    closeModal('subjectModal');
+    toast('Mapel "' + name + '" ditambahkan ✅');
+  }
+
+  function deleteSubject(id) {
+    if (state.subjects.length <= 1) { toast('Minimal satu mapel harus ada'); return; }
+    state.subjects = state.subjects.filter(s => s.id !== id);
+    if (state.activeSubjectId === id) state.activeSubjectId = state.subjects[0].id;
+    saveState();
+    renderAll();
+    renderSubjectManage();
+  }
+
+  /* ---------------- Note Detail Modal ---------------- */
+  let currentNoteId = null;
+
+  function openNoteModal(id) {
+    const s = state.sessions.find(x => x.id === id);
+    if (!s) return;
+    currentNoteId = id;
+    const sc = getScheme(s.color);
+
+    $('#noteMeta').innerHTML = `
+      <div class="flex items-center gap-3 rounded-2xl p-3" style="background:var(--md-sys-color-surface-highest)">
+        <div class="hist-ico" style="background:${sc.primaryContainer};color:${sc.onPrimaryContainer}">
+          <i data-lucide="book-open" class="w-[18px] h-[18px]"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[13px] font-extrabold">${esc(s.subjectName)}</p>
+          <p class="text-[11px] font-semibold" style="color:var(--md-sys-color-on-surface-variant)">
+            ${s.seconds > 0 ? fmtDur(s.seconds) : 'Catatan'} · ${fmtDateLong(s.ts)}
+          </p>
+        </div>
+      </div>`;
+
+    $('#noteEdit').value = s.note || '';
+    openModal('noteModal');
+  }
+
+  function saveNoteEdit() {
+    const s = state.sessions.find(x => x.id === currentNoteId);
+    if (!s) return;
+    s.note = $('#noteEdit').value.trim();
+    saveState();
+    renderHistory();
+    closeModal('noteModal');
+    toast('Catatan diperbarui ✏️');
+  }
+
+  function deleteNote() {
+    state.sessions = state.sessions.filter(x => x.id !== currentNoteId);
+    saveState();
+    renderAll();
+    closeModal('noteModal');
+    toast('Sesi dihapus 🗑️');
+  }
+
+  /* ---------------- Statistics Modal ---------------- */
+  function renderStats() {
+    const DAY = 864e5;
+    const base = startOfToday();
+
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(base - (6 - i) * DAY);
+      const key = dayKey(d.getTime());
+      const total = state.sessions.filter(s => dayKey(s.ts) === key).reduce((a, b) => a + b.seconds, 0);
+      return { date: d, total, key };
+    });
+
+    const weekTotal = days.reduce((a, b) => a + b.total, 0);
+    const maxBar = Math.max(1, ...days.map(d => d.total));
+    const longest = state.sessions.reduce((a, b) => Math.max(a, b.seconds), 0);
+    const weekSessions = state.sessions.filter(s => s.ts >= days[0].date.getTime()).length;
+
+    const dist = {};
+    state.sessions.filter(s => s.ts >= days[0].date.getTime()).forEach(s => {
+      if (!dist[s.subjectName]) dist[s.subjectName] = { sec: 0, color: s.color };
+      dist[s.subjectName].sec += s.seconds;
+    });
+    const distArr = Object.entries(dist).sort((a, b) => b[1].sec - a[1].sec);
+    const distMax = Math.max(1, ...distArr.map(d => d[1].sec));
+
+    const barColors = [
+      'var(--md-sys-color-primary)',
+      'var(--md-sys-color-tertiary-container)',
+      'var(--md-sys-color-primary)',
+      'var(--md-sys-color-tertiary-container)',
+      'var(--md-sys-color-primary)',
+      'var(--md-sys-color-tertiary-container)',
+      'var(--md-sys-color-primary)'
+    ];
+
+    const barsHtml = days.map((d, i) => {
+      const pct = d.total > 0 ? Math.max(6, (d.total / maxBar) * 100) : 3;
+      const label = d.date.toLocaleDateString('id-ID', { weekday: 'short' }).slice(0, 1);
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;">
+          <div class="bar" title="${fmtDur(d.total)}" data-target-h="${pct}%"
+               style="width:100%;height:0%;background:${d.total > 0 ? barColors[i] : 'var(--md-sys-color-surface-highest)'};border-radius:10px;min-height:4px;"></div>
+          <div style="font-size:9px;font-weight:800;color:${d.total > 0 ? 'var(--md-sys-color-on-surface)' : 'var(--md-sys-color-outline)'};">${label}</div>
+        </div>`;
+    }).join('');
+
+    const distHtml = distArr.length ? distArr.map(([name, v]) => {
+      const sc = getScheme(v.color);
+      const pct = (v.sec / distMax) * 100;
+      return `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <span style="font-size:12px;font-weight:700;">${esc(name)}</span>
+            <span style="font-size:11px;font-weight:800;color:var(--md-sys-color-on-surface-variant);">${fmtDur(v.sec)}</span>
+          </div>
+          <div style="height:8px;border-radius:9999px;background:var(--md-sys-color-surface-highest);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${sc.primary};border-radius:9999px;transition:width .5s;"></div>
+          </div>
+        </div>`;
+    }).join('') : `<p style="font-size:12px;font-weight:600;color:var(--md-sys-color-outline);">Belum ada data minggu ini.</p>`;
+
+    $('#statsBody').innerHTML = `
+      <div class="rounded-[24px] p-4" style="background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+        <p class="text-[11px] font-bold uppercase tracking-widest" style="color:var(--md-sys-color-on-surface-variant)">Total Minggu Ini</p>
+        <p class="font-display mt-1 text-[34px] font-extrabold leading-none tracking-tight">${fmtDur(weekTotal)}</p>
+        <div class="mt-3 flex gap-2">
+          <span class="tag tag-tonal">${weekSessions} sesi</span>
+          <span class="tag" style="background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)">🔥 ${computeStreak()} hari</span>
+        </div>
+      </div>
+
+      <div class="mt-3 rounded-[24px] p-4" style="background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+        <p class="mb-3 text-[11px] font-bold uppercase tracking-widest" style="color:var(--md-sys-color-on-surface-variant)">7 Hari Terakhir</p>
+        <div style="display:flex;align-items:flex-end;gap:8px;height:130px;">${barsHtml}</div>
+      </div>
+
+      <div class="mt-3 rounded-[24px] p-4" style="background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)">
+        <p class="mb-3 text-[11px] font-bold uppercase tracking-widest" style="color:var(--md-sys-color-on-surface-variant)">Distribusi per Mapel</p>
+        ${distHtml}
+      </div>
+
+      <div class="mt-3 flex gap-2.5">
+        <div class="flex-1 rounded-[24px] p-4" style="background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest" style="opacity:.75">Rekor Fokus</p>
+          <p class="font-display mt-1 text-[22px] font-extrabold leading-none">${fmtDur(longest)}</p>
+        </div>
+        <div class="flex-1 rounded-[24px] p-4" style="background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest" style="opacity:.75">Total Sesi</p>
+          <p class="font-display mt-1 text-[22px] font-extrabold leading-none">${state.sessions.length}</p>
+        </div>
+      </div>`;
+
+    refreshIcons();
+    requestAnimationFrame(() => {
+      $$('#statsBody .bar[data-target-h]').forEach((el, idx) => {
+        setTimeout(() => { el.style.height = el.dataset.targetH; }, idx * 35);
+      });
+    });
+  }
+
+  /* ---------------- Share / Flexing Card PNG ---------------- */
+  let shareTheme = 'mint';
+  let shareQuote = '';
+
+  const SHARE_THEMES = {
+    mint:     { bg: '#A7F4AA', fg: '#002108', pill: 'rgba(0,33,8,.09)',     border: 'rgba(0,33,8,.14)' },
+    peach:    { bg: '#FFDBD0', fg: '#390C00', pill: 'rgba(57,12,0,.09)',    border: 'rgba(57,12,0,.14)' },
+    lavender: { bg: '#EADDFF', fg: '#21005D', pill: 'rgba(33,0,93,.09)',    border: 'rgba(33,0,93,.14)' },
+    dark:     { bg: '#181D19', fg: '#E1E3DF', pill: 'rgba(225,227,223,.1)', border: 'rgba(225,227,223,.15)' }
+  };
+
+  const QUOTES = [
+    'Sedikit demi sedikit, lama-lama jadi bukit.',
+    'Fokus hari ini adalah hasil besar esok hari.',
+    'Belajar bukan soal cepat, tapi konsisten.',
+    'Kamu tidak harus sempurna, cukup terus maju.',
+    'Waktu yang kamu investasikan hari ini tidak pernah sia-sia.',
+    'Disiplin mengalahkan motivasi.'
+  ];
+
+  function renderShareCard() {
+    const t = SHARE_THEMES[shareTheme] || SHARE_THEMES.mint;
+    const todays = todaySessions();
+    const total = todays.reduce((a, b) => a + b.seconds, 0);
+    const subj = activeSubject();
+
+    const card = $('#shareCard');
+    card.style.background = t.bg;
+    card.style.color = t.fg;
+    card.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.6;">Study Report</div>
+          <div style="font-size:22px;font-weight:800;margin-top:5px;letter-spacing:-.02em;">${esc(state.user.name)}</div>
+        </div>
+        <div style="font-size:9px;font-weight:800;opacity:.6;text-align:right;line-height:1.6;max-width:110px;">
+          ${esc(fmtDateLong(Date.now()))}
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div style="font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1;">${fmtDur(total)}</div>
+        <div style="font-size:10px;font-weight:800;opacity:.65;margin-top:8px;letter-spacing:.1em;text-transform:uppercase;">
+          Total belajar hari ini
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <div style="flex:1;background:${t.pill};border-radius:18px;padding:11px 12px;">
+          <div style="font-size:18px;font-weight:800;line-height:1.1;">${todays.length}</div>
+          <div style="font-size:8px;font-weight:800;opacity:.65;margin-top:3px;letter-spacing:.12em;text-transform:uppercase;">Sesi</div>
+        </div>
+        <div style="flex:1;background:${t.pill};border-radius:18px;padding:11px 12px;overflow:hidden;">
+          <div style="font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(subj.name)}</div>
+          <div style="font-size:8px;font-weight:800;opacity:.65;margin-top:3px;letter-spacing:.12em;text-transform:uppercase;">Fokus</div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;border-top:1px solid ${t.border};padding-top:14px;">
+        <div style="font-size:11px;font-weight:600;font-style:italic;opacity:.82;line-height:1.5;">“${esc(shareQuote)}”</div>
+        <div style="font-size:8px;font-weight:800;letter-spacing:.2em;opacity:.5;margin-top:10px;">STUDY TIMER · FOCUS DAILY</div>
+      </div>`;
+
+    $$('#themeRow [data-theme]').forEach(btn => {
+      const on = btn.dataset.theme === shareTheme;
+      btn.style.outline = on ? '2px solid var(--md-sys-color-on-surface)' : 'none';
+      btn.style.outlineOffset = '2px';
+      btn.style.opacity = on ? '1' : '.65';
+    });
+  }
+
+  function openShareModal() {
+    shareQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    renderShareCard();
+    openModal('shareModal');
+  }
+
+  async function downloadCard() {
+    const btn = $('#btnDownload');
+    const el = $('#shareCard');
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Memproses…';
+    try {
+      const canvas = await html2canvas(el, {
+        scale: 3,
+        backgroundColor: null,
+        useCORS: true,
+        logging: false
+      });
+      const link = document.createElement('a');
+      link.download = `study-report-${dayKey(Date.now())}.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast('Kartu berhasil diunduh 🎉');
+    } catch (err) {
+      toast('Gagal membuat gambar 😢');
+    }
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+
+  /* ---------------- Discord Webhook ---------------- */
+  async function sendDiscord(session, isTest = false) {
+    const url = (state.webhook.url || '').trim();
+    if (!url) return { ok: false, error: 'Webhook URL belum diisi' };
+    if (!/^https:\/\/discord(app)?\.com\/api\/webhooks\//.test(url)) {
+      return { ok: false, error: 'URL webhook tidak valid' };
+    }
+
+    const entry = SCHEMES[session ? session.color : 'mint'] || SCHEMES.mint;
+    const today = totalTodaySec();
+
+    const embed = {
+      title: '📚 Sesi Belajar Selesai!',
+      color: entry.dec,
+      fields: [
+        { name: '📖 Mata Pelajaran', value: session ? session.subjectName : '—', inline: true },
+        { name: '⏱️ Durasi Fokus', value: session ? fmtDur(session.seconds) : '—', inline: true },
+        { name: '📝 Catatan Belajar', value: (session && session.note ? session.note : '—').slice(0, 1024) },
+        { name: '📊 Total Hari Ini', value: fmtDur(today) }
+      ],
+      timestamp: new Date().toISOString(),
+      footer: { text: `Study Timer • ${state.user.name}` }
+    };
+
+    if (isTest) {
+      embed.description = 'Ini adalah pesan uji coba dari Study Timer ✨';
+      embed.title = '🔔 Test Webhook — Study Timer';
+    }
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'Study Timer',
+          embeds: [embed]
+        })
+      });
+      if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: 'Network / CORS error' };
+    }
+  }
+
+  /* ---------------- Settings ---------------- */
+  function openSettings() {
+    $('#setName').value = state.user.name || '';
+    $('#setWebhook').value = state.webhook.url || '';
+    $('#autoSendToggle').classList.toggle('on', !!state.webhook.autoSend);
+    openModal('settingsModal');
+  }
+
+  function saveSettings() {
+    state.user.name = $('#setName').value.trim() || 'Sahabat';
+    state.webhook.url = $('#setWebhook').value.trim();
+    saveState();
+    renderAll();
+    closeModal('settingsModal');
+    toast('Pengaturan disimpan ✅');
+  }
+
+  /* ---------------- Event Bindings ---------------- */
+  let clearHistoryArmed = false;
+  let clearHistoryTimer = null;
+  let resetDataArmed = false;
+  let resetDataTimer = null;
+
+  function bindEvents() {
+    $('#btnSettings').addEventListener('click', openSettings);
+    $('#btnStats').addEventListener('click', () => { renderStats(); openModal('statsModal'); });
+    $('#userNameLabel').addEventListener('click', openSettings);
+
+    // Light / Dark M3 surface toggle
+    $('#btnThemeMode').addEventListener('click', () => {
+      state.themeMode = state.themeMode === 'light' ? 'dark' : 'light';
+      saveState();
+      renderAll();
+      toast(state.themeMode === 'light' ? 'Mode Terang aktif ☀️' : 'Mode Gelap aktif 🌙');
+    });
+
+    // Clear history button (2-step safe confirmation without window.confirm)
+    $('#btnClearHistory').addEventListener('click', () => {
+      if (!state.sessions.length) return;
+      const btn = $('#btnClearHistory');
+      if (!clearHistoryArmed) {
+        clearHistoryArmed = true;
+        btn.textContent = 'Yakin hapus?';
+        clearTimeout(clearHistoryTimer);
+        clearHistoryTimer = setTimeout(() => {
+          clearHistoryArmed = false;
+          btn.textContent = 'Kosongkan';
+        }, 3000);
+        return;
+      }
+      clearHistoryArmed = false;
+      clearTimeout(clearHistoryTimer);
+      btn.textContent = 'Kosongkan';
+      state.sessions = [];
+      saveState();
+      renderAll();
+      toast('Riwayat sesi dikosongkan 🗑️');
+    });
+
+    // Expandable subject tab toggle
+    $('#btnToggleSubjects').addEventListener('click', () => {
+      setSubjectTabOpen(!subjectTabOpen);
+    });
+
+    // Subject badge inside timer card
+    $('#timerSubjectBtn').addEventListener('click', () => {
+      setSubjectTabOpen(true);
+      const acc = $('#subjectAccordion');
+      if (acc) acc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // Subject grid selection
+    $('#subjectGrid').addEventListener('click', e => {
+      const card = e.target.closest('[data-subject]');
+      if (!card) return;
+      if (timer.running) { toast('Jeda timer dulu sebelum ganti mapel ⏸️'); return; }
+      state.activeSubjectId = card.dataset.subject;
+      saveState();
+      renderAll();
+      setSubjectTabOpen(false);
+      toast('Fokus: ' + activeSubject().name);
+    });
+
+    $('#btnAddSubjectTab').addEventListener('click', openSubjectModal);
+
+    // Mode segmented buttons
+    $('#modeRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      if (timer.running) { toast('Jeda timer dulu ya ⏸️'); return; }
+      setMode(btn.dataset.mode);
+    });
+
+    // Custom minutes stepper
+    $('#customRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-step]');
+      if (!btn) return;
+      if (timer.running) { toast('Jeda timer dulu ya ⏸️'); return; }
+      const step = parseInt(btn.dataset.step, 10);
+      timer.customMinutes = Math.min(240, Math.max(5, timer.customMinutes + step));
+      timer.totalMs = totalForMode('custom');
+      timer.elapsedMs = 0;
+      renderTimer();
+    });
+
+    // Timer controls
+    $('#btnStart').addEventListener('click', () => {
+      if (timer.running) pauseTimer();
+      else startTimer();
+    });
+    $('#btnReset').addEventListener('click', () => {
+      if (timer.elapsedMs <= 0 && !timer.running) { toast('Timer sudah di posisi awal'); return; }
+      resetTimer();
+      toast('Timer direset ↺');
+    });
+    $('#btnFinish').addEventListener('click', () => finishSession(false));
+
+    // Notes
+    $('#btnSaveNote').addEventListener('click', () => {
+      const note = $('#noteInput').value.trim();
+      if (!note) { toast('Tulis catatan dulu ya ✍️'); return; }
+      if (timer.elapsedMs > 0) {
+        finishSession(false);
+        return;
+      }
+      const subj = activeSubject();
+      state.sessions.push({
+        id: uid(),
+        subjectId: subj.id,
+        subjectName: subj.name,
+        color: subj.color,
+        seconds: 0,
+        note,
+        ts: Date.now()
+      });
+      saveState();
+      $('#noteInput').value = '';
+      renderAll();
+      toast('Catatan tersimpan 📝');
+    });
+
+    // History item click
+    $('#historyList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-open]');
+      if (!btn) return;
+      openNoteModal(btn.dataset.open);
+    });
+
+    // Note modal
+    $('#btnSaveNoteEdit').addEventListener('click', saveNoteEdit);
+    $('#btnDeleteNote').addEventListener('click', deleteNote);
+
+    // Share modal
+    $('#btnShare').addEventListener('click', openShareModal);
+    $('#btnDownload').addEventListener('click', downloadCard);
+    $('#themeRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-theme]');
+      if (!btn) return;
+      shareTheme = btn.dataset.theme;
+      renderShareCard();
+    });
+
+    // Subject modal
+    $('#btnAddSubject').addEventListener('click', addSubject);
+    $('#newSubjectName').addEventListener('keydown', e => { if (e.key === 'Enter') addSubject(); });
+    $('#colorRow').addEventListener('click', e => {
+      const dot = e.target.closest('[data-color]');
+      if (!dot) return;
+      newSubjectColor = dot.dataset.color;
+      $$('#colorRow .color-dot').forEach(d => d.classList.toggle('sel', d === dot));
+    });
+    $('#subjectManage').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-subject]');
+      if (!btn) return;
+      deleteSubject(btn.dataset.delSubject);
+    });
+
+    // Settings modal
+    $('#autoSendToggle').addEventListener('click', () => {
+      $('#autoSendToggle').classList.toggle('on');
+      state.webhook.autoSend = $('#autoSendToggle').classList.contains('on');
+    });
+    $('#btnSaveSettings').addEventListener('click', saveSettings);
+    $('#btnTestWebhook').addEventListener('click', async () => {
+      const url = $('#setWebhook').value.trim();
+      if (!url) { toast('Isi URL webhook dulu ya'); return; }
+      state.webhook.url = url;
+      saveState();
+      const btn = $('#btnTestWebhook');
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Mengirim…';
+      const fakeSession = {
+        subjectName: activeSubject().name,
+        seconds: 1500,
+        note: 'Pesan uji coba dari Study Timer.',
+        color: activeSubject().color
+      };
+      const res = await sendDiscord(fakeSession, true);
+      btn.disabled = false;
+      btn.textContent = old;
+      toast(res.ok ? 'Test terkirim ke Discord ✅' : 'Gagal: ' + res.error);
+    });
+
+    // Reset all data (2-step safe confirmation without window.confirm)
+    $('#btnResetData').addEventListener('click', () => {
+      const btn = $('#btnResetData');
+      if (!resetDataArmed) {
+        resetDataArmed = true;
+        btn.textContent = 'Klik sekali lagi untuk konfirmasi reset';
+        clearTimeout(resetDataTimer);
+        resetDataTimer = setTimeout(() => {
+          resetDataArmed = false;
+          btn.textContent = 'Reset semua data belajar';
+        }, 3500);
+        return;
+      }
+      resetDataArmed = false;
+      clearTimeout(resetDataTimer);
+      btn.textContent = 'Reset semua data belajar';
+      localStorage.removeItem(STORAGE_KEY);
+      loadState();
+      saveState();
+      renderAll();
+      closeModal('settingsModal');
+      toast('Data belajar direset');
+    });
+
+    // Close modals
+    document.addEventListener('click', e => {
+      const closer = e.target.closest('[data-close]');
+      if (closer) closeModal(closer.dataset.close);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') $$('.modal.open').forEach(m => closeModal(m.id));
+    });
+
+    window.addEventListener('beforeunload', () => { if (timer.running) saveState(); });
+    window.addEventListener('resize', positionModeIndicator);
+  }
+
+  /* ---------------- Init ---------------- */
+  function init() {
+    loadState();
+
+    timer.mode = 'pomo25';
+    timer.totalMs = totalForMode('pomo25');
+    timer.elapsedMs = 0;
+
+    attachRipples();
+    bindEvents();
+    renderAll();
+    refreshIcons();
+
+    setTimeout(() => { refreshIcons(); positionModeIndicator(); }, 300);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
