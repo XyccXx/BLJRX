@@ -1,2 +1,2 @@
 # BLJRX
-Kalo ngegame compe, kalo belajar harus compe juga 😏
+Kalo ngegame compe, belajar harus compe juga 😏
